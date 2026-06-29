@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environment
+venv/
+.venv/
+env/
+.env/
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Project-specific
+data/*.db
+data/*.sqlite
+*.log
+*.cache
+
+# Sensitive config (DB password vs.)
+# settings.toml'u commit ediyoruz ama içindeki şifreleri temizlemeyi unutma!
+# Alternatif: settings.local.toml pattern kullan
+
+# Temp / debug scripts
+_*.py

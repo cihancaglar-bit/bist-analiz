@@ -1,0 +1,21 @@
+# ── Minimum Python: 3.9 ──────────────────────────────────────────────────────
+# pip install -r requirements.txt
+
+sqlalchemy>=2.0.0
+
+# psycopg2-binary: 3.9+ destekliyor, sorun yok
+psycopg2-binary>=2.9.0
+
+# yfinance: en son sürüm 3.9 desteklemiyor olabilir, üst sınır koy
+yfinance>=0.2.0,<1.0.0
+
+# numpy: 2.x sadece 3.12+; 3.9-3.11 için 1.x gerekli
+numpy>=1.23.0,<2.0.0; python_version < "3.12"
+numpy>=2.0.0; python_version >= "3.12"
+
+# pandas: 2.x 3.9+ destekliyor ama 3.x sadece 3.11+
+pandas>=1.5.0,<3.0.0; python_version < "3.11"
+pandas>=1.5.0; python_version >= "3.11"
+
+# tomli: 3.11+'da stdlib'de (tomllib), pip gerekmez
+tomli>=2.0.0; python_version < "3.11"

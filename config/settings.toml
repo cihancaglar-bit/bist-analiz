@@ -1,0 +1,416 @@
+﻿[database]
+host = "localhost"
+port = 5432
+name = "bist_analiz"
+user = "postgres"
+password = "YOUR_DB_PASSWORD"
+
+[fetcher]
+freshness_hours = 24
+max_workers = 16
+
+[sectors]
+[sectors.mapping]
+
+# -- BankacÄ±lÄ±k ---------------------------------------------------------------
+"AKBNK.IS"  = "BankacÄ±lÄ±k"
+"ALBRK.IS"  = "BankacÄ±lÄ±k"
+"GARAN.IS"  = "BankacÄ±lÄ±k"
+"HALKB.IS"  = "BankacÄ±lÄ±k"
+"ICBCT.IS"  = "BankacÄ±lÄ±k"
+"ISCTR.IS"  = "BankacÄ±lÄ±k"
+"KLNMA.IS"  = "BankacÄ±lÄ±k"
+"ODEAB.IS"  = "BankacÄ±lÄ±k"
+"QNBFB.IS"  = "BankacÄ±lÄ±k"
+"SKBNK.IS"  = "BankacÄ±lÄ±k"
+"TSKB.IS"   = "BankacÄ±lÄ±k"
+"VAKBN.IS"  = "BankacÄ±lÄ±k"
+"YKBNK.IS"  = "BankacÄ±lÄ±k"
+"ENPRA.IS"  = "BankacÄ±lÄ±k"
+
+# -- Sigorta ------------------------------------------------------------------
+"AGESA.IS"  = "Sigorta"
+"AKGRT.IS"  = "Sigorta"
+"ANSGR.IS"  = "Sigorta"
+"ANHYT.IS"  = "Sigorta"
+"RAYSG.IS"  = "Sigorta"
+"TURSG.IS"  = "Sigorta"
+
+# -- GYO ----------------------------------------------------------------------
+"ALGYO.IS"  = "GYO"
+"AVGYO.IS"  = "GYO"
+"EKGYO.IS"  = "GYO"
+"HLGYO.IS"  = "GYO"
+"IHLGM.IS"  = "GYO"
+"ISGYO.IS"  = "GYO"
+"MRGYO.IS"  = "GYO"
+"MSGYO.IS"  = "GYO"
+"NUGYO.IS"  = "GYO"
+"OZGYO.IS"  = "GYO"
+"PSGYO.IS"  = "GYO"
+"RYGYO.IS"  = "GYO"
+"SNGYO.IS"  = "GYO"
+"TRGYO.IS"  = "GYO"
+"VKGYO.IS"  = "GYO"
+"YGGYO.IS"  = "GYO"
+"ZRGYO.IS"  = "GYO"
+"DGGYO.IS"  = "GYO"
+"KGYO.IS"   = "GYO"
+
+# -- Holding ------------------------------------------------------------------
+# HDFGS: GiriÅŸim sermayesi yatÄ±rÄ±m ortaklÄ±ÄŸÄ± - Holding kategorisi
+"DOHOL.IS"  = "Holding"
+"ECZYT.IS"  = "Holding"
+"ESCOM.IS"  = "Holding"
+"GLYHO.IS"  = "Holding"
+"HDFGS.IS"  = "GirIsim"
+"HUBVC.IS"  = "GirIsim"
+"ICUGS.IS"  = "GirIsim"
+"GOZDE.IS"  = "GirIsim"
+"ISGSY.IS"  = "GirIsim"
+"BULGS.IS"  = "GirIsim"
+"HURGZ.IS"  = "Holding"
+"ISMEN.IS"  = "Holding"
+"KCHOL.IS"  = "Holding"
+"SAHOL.IS"  = "Holding"
+"SISE.IS"   = "Holding"
+"TKFEN.IS"  = "Holding"
+"ECILC.IS"  = "Holding"
+"ALARK.IS"  = "Holding"
+"GSDHO.IS"  = "Holding"
+"IHLAM.IS"  = "Holding"
+
+
+
+
+
+# -- Teknoloji (DonanÄ±m/Elektronik) ------------------------------------------
+"ASELS.IS"  = "Teknoloji"
+"INDES.IS"  = "Teknoloji"
+"KAREL.IS"  = "Teknoloji"
+"NETAS.IS"  = "Teknoloji"
+"DGATE.IS"  = "Teknoloji"
+"FONET.IS"  = "Teknoloji"
+"STKOM.IS"  = "Teknoloji"
+"ARENA.IS"  = "Teknoloji"
+"PENTA.IS"  = "Teknoloji"
+"PKART.IS"  = "Teknoloji"
+"INTEK.IS"  = "Teknoloji"
+"MIATK.IS"  = "Teknoloji"
+"DESPC.IS"  = "Perakende"
+
+# -- YazÄ±lÄ±m ------------------------------------------------------------------
+"ARDYZ.IS"  = "YazÄ±lÄ±m"
+"LOGO.IS"   = "YazÄ±lÄ±m"
+"OBASE.IS"  = "YazÄ±lÄ±m"
+"NETCD.IS"  = "YazÄ±lÄ±m"
+"KRONT.IS"  = "YazÄ±lÄ±m"
+"LINK.IS"   = "YazÄ±lÄ±m"
+"FORTE.IS"  = "YazÄ±lÄ±m"
+"ODINE.IS"  = "YazÄ±lÄ±m"
+"SMART.IS"  = "YazÄ±lÄ±m"
+"MTRKS.IS"  = "YazÄ±lÄ±m"
+"MOBTL.IS"  = "YazÄ±lÄ±m"
+"PAPIL.IS"  = "YazÄ±lÄ±m"
+"VBTYZ.IS"  = "YazÄ±lÄ±m"
+"ONRYT.IS"  = "YazÄ±lÄ±m"
+
+# -- TelekomÃ¼nikasyon ---------------------------------------------------------
+"TCELL.IS"  = "TelekomÃ¼nikasyon"
+"TTKOM.IS"  = "TelekomÃ¼nikasyon"
+"BIGTK.IS"  = "TelekomÃ¼nikasyon"
+"IHAAS.IS"  = "TelekomÃ¼nikasyon"
+"IHGZT.IS"  = "TelekomÃ¼nikasyon"
+
+# -- Enerji -------------------------------------------------------------------
+"AKENR.IS"  = "Enerji"
+"AKFEN.IS"  = "Enerji"
+"AKFYE.IS"  = "Enerji"
+"AKSEN.IS"  = "Enerji"
+"AYEN.IS"   = "Enerji"
+"AYDEM.IS"  = "Enerji"
+"BERA.IS"   = "Enerji"
+"GWIND.IS"  = "Enerji"
+"MAGEN.IS"  = "Enerji"
+"NTGAZ.IS"  = "Enerji"
+"ODAS.IS"   = "Enerji"
+"ZOREN.IS"  = "Enerji"
+"ENJSA.IS"  = "Enerji"
+"ENERY.IS"  = "Enerji"
+"TUPRS.IS"  = "Enerji"
+"AYGAZ.IS"  = "Enerji"
+"GESAN.IS"  = "Enerji"
+
+# -- Perakende ----------------------------------------------------------------
+"BIMAS.IS"  = "Perakende"
+"BIZIM.IS"  = "Perakende"
+"CRFSA.IS"  = "Perakende"
+"MGROS.IS"  = "Perakende"
+"MPARK.IS"  = "Perakende"
+"SOKM.IS"   = "Perakende"
+"DOAS.IS"   = "Perakende"
+"MAVI.IS"   = "Perakende"
+"KOTON.IS"  = "Perakende"
+"TKNSA.IS"  = "Perakende"
+"EBEBK.IS"  = "Perakende"
+"VAKKO.IS"  = "Perakende"
+
+# -- Otomotiv -----------------------------------------------------------------
+"FROTO.IS"  = "Otomotiv"
+"TOASO.IS"  = "Otomotiv"
+"ASUZU.IS"  = "Otomotiv"
+"KARSN.IS"  = "Otomotiv"
+"OTKAR.IS"  = "Otomotiv"
+"TTRAK.IS"  = "Otomotiv"
+"DITAS.IS"  = "Otomotiv"
+"JANTS.IS"  = "Otomotiv"
+"BFREN.IS"  = "Otomotiv"
+"FMIZP.IS"  = "Otomotiv"
+
+# -- Sanayi (Ana Metal / Ã‡elik) -----------------------------------------------
+"EREGL.IS"  = "Sanayi"
+"KRDMA.IS"  = "Sanayi"
+"KRDMB.IS"  = "Sanayi"
+"KRDMD.IS"  = "Sanayi"
+"ISDMR.IS"  = "Sanayi"
+"IZMDC.IS"  = "Sanayi"
+"SARKY.IS"  = "Sanayi"
+"CEMTS.IS"  = "Sanayi"
+"BRSAN.IS"  = "Sanayi"
+"ERCB.IS"   = "Sanayi"
+"ULUSE.IS"  = "Sanayi"
+"PRKAB.IS"  = "Sanayi"
+
+# -- Kimya / Ä°laÃ§ -------------------------------------------------------------
+"SASA.IS"   = "Kimya"
+"PETKM.IS"  = "Kimya"
+"AKSA.IS"   = "Kimya"
+"ALKIM.IS"  = "Kimya"
+"GUBRF.IS"  = "Kimya"
+"BAGFS.IS"  = "Kimya"
+"DEVA.IS"   = "Kimya"
+"HEKTS.IS"  = "Kimya"
+"BRISA.IS"  = "Kimya"
+"DYOBY.IS"  = "Kimya"
+"MRSHL.IS"  = "Kimya"
+"KOPOL.IS"  = "Kimya"
+
+# -- GÄ±da --------------------------------------------------------------------
+"ULKER.IS"  = "GÄ±da"
+"CCOLA.IS"  = "GÄ±da"
+"AEFES.IS"  = "GÄ±da"
+"TATGD.IS"  = "GÄ±da"
+"PNSUT.IS"  = "GÄ±da"
+"PETUN.IS"  = "GÄ±da"
+"BANVT.IS"  = "GÄ±da"
+"MERKO.IS"  = "GÄ±da"
+"DARDL.IS"  = "GÄ±da"
+"KRVGD.IS"  = "GÄ±da"
+"KENT.IS"   = "GÄ±da"
+"SELVA.IS"  = "GÄ±da"
+
+# -- TÃ¼ketici ElektroniÄŸi / Beyaz EÅŸya ----------------------------------------
+"ARCLK.IS"  = "TuketiciElektronik"
+"VESTL.IS"  = "TuketiciElektronik"
+"VESBE.IS"  = "TuketiciElektronik"
+"ALCAR.IS"  = "TuketiciElektronik"
+"KLMSN.IS"  = "TuketiciElektronik"
+
+# -- Ã‡imento / Ä°nÅŸaat Malzemeleri ---------------------------------------------
+"AKCNS.IS"  = "Cimento"
+"CIMSA.IS"  = "Cimento"
+"OYAKC.IS"  = "Cimento"
+"NUHCM.IS"  = "Cimento"
+"GOLTS.IS"  = "Cimento"
+"BUCIM.IS"  = "Cimento"
+"BSOKE.IS"  = "Cimento"
+"KONYA.IS"  = "Cimento"
+"BTCIM.IS"  = "Cimento"
+"BASCM.IS"  = "Cimento"
+"AFYON.IS"  = "Cimento"
+"KLSER.IS"  = "Cimento"
+"KUTPO.IS"  = "Cimento"
+"EGSER.IS"  = "Cimento"
+
+# -- Ä°nÅŸaat ------------------------------------------------------------------
+"ENKAI.IS"  = "Insaat"
+"GLRMK.IS"  = "Insaat"
+"ANELE.IS"  = "Insaat"
+"ORGE.IS"   = "Insaat"
+"SANEL.IS"  = "Insaat"
+"BRLSM.IS"  = "Insaat"
+"TURGG.IS"  = "Insaat"
+"YYAPI.IS"  = "Insaat"
+"YAYLA.IS"  = "Insaat"
+
+# -- Turizm / Otel ------------------------------------------------------------
+"MAALT.IS"  = "Turizm"
+"MERIT.IS"  = "Turizm"
+"PKENT.IS"  = "Turizm"
+"KSTUR.IS"  = "Turizm"
+"AYCES.IS"  = "Turizm"
+"TEKTU.IS"  = "Turizm"
+"NTTUR.IS"  = "Turizm"
+"MARTI.IS"  = "Turizm"
+"BYDNR.IS"  = "Turizm"
+"ATATR.IS"  = "Turizm"
+"AVTUR.IS"  = "Turizm"
+"ULAS.IS"   = "Turizm"
+"TABGD.IS"  = "Turizm"
+"DOCO.IS"   = "Turizm"
+
+# -- Havayolu -----------------------------------------------------------------
+"THYAO.IS"  = "Havayolu"
+"PGSUS.IS"  = "Havayolu"
+"CLEBI.IS"  = "Havayolu"
+"HAVASG.IS" = "Havayolu"
+"TAVHL.IS"  = "Havayolu"
+
+# -- UlaÅŸÄ±m / Lojistik --------------------------------------------------------
+"GRSEL.IS"  = "Ulasim"
+"HOROZ.IS"  = "Ulasim"
+"HRKET.IS"  = "Ulasim"
+"RYSAS.IS"  = "Ulasim"
+"TLMAN.IS"  = "Ulasim"
+"PASEU.IS"  = "Ulasim"
+"GSDDE.IS"  = "Ulasim"
+"TUREX.IS"  = "Ulasim"
+"BEYAZ.IS"  = "Ulasim"
+
+# -- SaÄŸlÄ±k / EÄŸitim / Spor --------------------------------------------------
+"LKMNH.IS"  = "SaglikEgitim"
+"MACKO.IS"  = "SaglikEgitim"
+"EGEPO.IS"  = "SaglikEgitim"
+"GATEG.IS"  = "SaglikEgitim"
+"TNZTP.IS"  = "SaglikEgitim"
+
+# -- Madencilik ---------------------------------------------------------------
+"KOZAL.IS"  = "Madencilik"
+"CVKMD.IS"  = "Madencilik"
+"PRKME.IS"  = "Madencilik"
+"TRALT.IS"  = "Madencilik"
+"TRENJ.IS"  = "Madencilik"
+"TRMET.IS"  = "Madencilik"
+"RUZYE.IS"  = "Madencilik"
+
+# -----------------------------------------------------------------------------
+
+
+# -- BIST 100 Eklentileri (2024) ----------------------------------------------
+"AGHOL.IS"  = "Holding"
+"ALTNY.IS"  = "Savunma"
+"ASTOR.IS"  = "Enerji"
+"BALSU.IS"  = "Gida"
+"BRYAT.IS"  = "Sanayi"
+"CANTE.IS"  = "Enerji"
+"CWENE.IS"  = "Enerji"
+"DAPGM.IS"  = "GYO"
+"DSTKF.IS"  = "Holding"
+"EFOR.IS"   = "Gida"
+"EUPWR.IS"  = "Enerji"
+"EUREN.IS"  = "Insaat"
+"FENER.IS"  = "Spor"
+"GENIL.IS"  = "Kimya"
+"GRTHO.IS"  = "Gida"
+"GSRAY.IS"  = "Spor"
+"IZENR.IS"  = "Enerji"
+"KLRHO.IS"  = "Holding"
+"KTLEV.IS"  = "Holding"
+"KUYAS.IS"  = "GYO"
+"OBAMS.IS"  = "Gida"
+"PAHOL.IS"  = "Holding"
+"PATEK.IS"  = "Teknoloji"
+"QUAGR.IS"  = "Insaat"
+"RALYH.IS"  = "Insaat"
+"REEDR.IS"  = "Teknoloji"
+"TUKAS.IS"  = "Gida"
+
+[valuation.multiples.Bankacilik]
+pb         = 1.2
+roe_target = 0.15
+
+[valuation.multiples.Sigorta]
+# Sigorta: P/BV bazlÄ±, ROE dÃ¼zeltmeli
+pb         = 1.5
+roe_target = 0.18
+
+[valuation.multiples.GYO]
+nav_discount_median = 0.40
+
+[valuation.multiples.Holding]
+holding_discount = 0.30
+
+[valuation.multiples.Teknoloji]
+peg               = 1.5
+ev_ebitda_fallback = 12.0
+ev_sales_fallback  = 1.5
+
+[valuation.multiples.Yazilim]
+# YazÄ±lÄ±m: F/K bazlÄ±, sektÃ¶r medyanÄ± ~18x
+fk_medyan         = 18.0
+ev_ebitda_fallback = 15.0
+ev_sales_fallback  = 3.0
+
+[valuation.multiples.Telekomunikasyon]
+# Telekom: EV/EBITDA + temettÃ¼ verimi
+ev_ebitda  = 5.5
+ps         = 1.2
+
+[valuation.multiples.Enerji]
+# Yenilenebilir agirlikli enerji: 8x (analist modelleri 6.7-8x FD/FAVOK kullanir)
+ev_ebitda = 8.0
+
+[valuation.multiples.Perakende]
+ps            = 0.4
+margin_target = 0.05
+
+[valuation.multiples.Otomotiv]
+# Otomotiv: EV/EBITDA + P/S karma
+ev_ebitda = 5.0
+ps        = 0.5
+
+[valuation.multiples.Sanayi]
+ev_ebitda = 5.0
+
+[valuation.multiples.Kimya]
+ev_ebitda = 7.0
+
+[valuation.multiples.Gida]
+# Gida: EV/EBITDA 7x (olgun, savunmaci; kuresel icecek/gida mediyan 6-8x)
+ev_ebitda     = 7.0
+margin_target = 0.05
+
+[valuation.multiples.TuketiciElektronik]
+ev_ebitda = 6.0
+ps        = 0.6
+
+[valuation.multiples.Cimento]
+ev_ebitda = 6.0
+
+[valuation.multiples.Insaat]
+# Ä°nÅŸaat: EV/EBITDA + P/S
+ev_ebitda = 7.0
+ps        = 0.8
+
+[valuation.multiples.Turizm]
+ev_ebitda = 8.0
+ps        = 1.0
+
+[valuation.multiples.Havayolu]
+ev_ebitda = 7.0
+ps        = 0.5
+
+[valuation.multiples.Ulasim]
+ev_ebitda = 7.0
+
+[valuation.multiples.SaglikEgitim]
+ev_ebitda = 10.0
+
+[valuation.multiples.Madencilik]
+# Madencilik: EV/EBITDA (emtia fiyatÄ±na baÄŸlÄ±)
+ev_ebitda = 5.0
+
+[valuation.multiples.GirIsim]
+# GiriÅŸim sermayesi: portfÃ¶y NAV iskontosu (%20 - daha likit portfÃ¶y)
+nav_discount = 0.20
+
