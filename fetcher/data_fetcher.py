@@ -1,4 +1,4 @@
-﻿"""
+"""
 fetcher/data_fetcher.py
 yfinance + borsapy → PostgreSQL pipeline.
 
@@ -24,6 +24,11 @@ from config.loader import get_config, get_sector, get_all_tickers
 from data.repository import StockRepository, FinancialRepository
 
 logger = logging.getLogger(__name__)
+
+# borsapy'den veri alinamayan hisseler; bunlar icin sadece yfinance kullanilir.
+# Bos birakilirsa her hisse icin borsapy denenir, basarisiz olursa otomatik
+# olarak yfinance'e dusulur (guvenli varsayilan).
+BORSAPY_NO_DATA = set()
 
 
 def _safe(value):
@@ -129,6 +134,8 @@ def fetch_single(ticker: str, force: bool = False) -> dict:
     try:
 
         # borsapy + yfinance CONCURRENT çalıştır
+        skip_borsapy = ticker in BORSAPY_NO_DATA
+
         bp_data  = None
         yf_data  = None
 
@@ -185,6 +192,25 @@ def fetch_single(ticker: str, force: bool = False) -> dict:
             data["data_source_detail"] = reason
             if True:
                 logger.warning(f"[borsapy] {ticker} başarısız, yfinance kullanılıyor")
+
+        # Sanity check: current_assets, nakiti (cash) icermek zorunda, yani
+        # cash > current_assets olamaz. ENKAI vakasinda gorulen bu durum,
+        # yfinance'in bazi kalemleri farkli kur/birimde (ör. USD) dondurmesinden
+        # kaynaklaniyor -> current_assets/current_liabilities birbiriyle tutarsiz
+        # olcekte kalir. Boyle bir uyumsuzluk tespit edilirse ikisini de None'a
+        # cekip asagi akan risk hesaplarinin (Cari_oran vb.) bozuk veriyle
+        # calismasini engelliyoruz.
+        ca = data.get("current_assets")
+        cl = data.get("current_liabilities")
+        cash_v = data.get("cash")
+        if ca is not None and cash_v is not None and ca < cash_v:
+            logger.warning(
+                f"[SANITY] {ticker}: current_assets ({ca}) < cash ({cash_v}) "
+                f"-- olasi birim/kur uyumsuzlugu, current_assets ve "
+                f"current_liabilities None'a cekiliyor."
+            )
+            data["current_assets"] = None
+            data["current_liabilities"] = None
 
         # Stock tablosunu güncelle
         name   = info.get("longName") or info.get("shortName") or ticker

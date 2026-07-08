@@ -1,4 +1,4 @@
-﻿[database]
+[database]
 host = "localhost"
 port = 5432
 name = "bist_analiz"
@@ -13,20 +13,20 @@ max_workers = 16
 [sectors.mapping]
 
 # -- BankacÄ±lÄ±k ---------------------------------------------------------------
-"AKBNK.IS"  = "BankacÄ±lÄ±k"
-"ALBRK.IS"  = "BankacÄ±lÄ±k"
-"GARAN.IS"  = "BankacÄ±lÄ±k"
-"HALKB.IS"  = "BankacÄ±lÄ±k"
-"ICBCT.IS"  = "BankacÄ±lÄ±k"
-"ISCTR.IS"  = "BankacÄ±lÄ±k"
-"KLNMA.IS"  = "BankacÄ±lÄ±k"
-"ODEAB.IS"  = "BankacÄ±lÄ±k"
-"QNBFB.IS"  = "BankacÄ±lÄ±k"
-"SKBNK.IS"  = "BankacÄ±lÄ±k"
-"TSKB.IS"   = "BankacÄ±lÄ±k"
-"VAKBN.IS"  = "BankacÄ±lÄ±k"
-"YKBNK.IS"  = "BankacÄ±lÄ±k"
-"ENPRA.IS"  = "BankacÄ±lÄ±k"
+"AKBNK.IS"  = "Bankacılık"
+"ALBRK.IS"  = "Bankacılık"
+"GARAN.IS"  = "Bankacılık"
+"HALKB.IS"  = "Bankacılık"
+"ICBCT.IS"  = "Bankacılık"
+"ISCTR.IS"  = "Bankacılık"
+"KLNMA.IS"  = "Bankacılık"
+"ODEAB.IS"  = "Bankacılık"
+"QNBFB.IS"  = "Bankacılık"
+"SKBNK.IS"  = "Bankacılık"
+"TSKB.IS"   = "Bankacılık"
+"VAKBN.IS"  = "Bankacılık"
+"YKBNK.IS"  = "Bankacılık"
+"ENPRA.IS"  = "Bankacılık"
 
 # -- Sigorta ------------------------------------------------------------------
 "AGESA.IS"  = "Sigorta"
@@ -85,7 +85,7 @@ max_workers = 16
 
 
 # -- Teknoloji (DonanÄ±m/Elektronik) ------------------------------------------
-"ASELS.IS"  = "Teknoloji"
+"ASELS.IS"  = "Savunma"
 "INDES.IS"  = "Teknoloji"
 "KAREL.IS"  = "Teknoloji"
 "NETAS.IS"  = "Teknoloji"
@@ -100,27 +100,27 @@ max_workers = 16
 "DESPC.IS"  = "Perakende"
 
 # -- YazÄ±lÄ±m ------------------------------------------------------------------
-"ARDYZ.IS"  = "YazÄ±lÄ±m"
-"LOGO.IS"   = "YazÄ±lÄ±m"
-"OBASE.IS"  = "YazÄ±lÄ±m"
-"NETCD.IS"  = "YazÄ±lÄ±m"
-"KRONT.IS"  = "YazÄ±lÄ±m"
-"LINK.IS"   = "YazÄ±lÄ±m"
-"FORTE.IS"  = "YazÄ±lÄ±m"
-"ODINE.IS"  = "YazÄ±lÄ±m"
-"SMART.IS"  = "YazÄ±lÄ±m"
-"MTRKS.IS"  = "YazÄ±lÄ±m"
-"MOBTL.IS"  = "YazÄ±lÄ±m"
-"PAPIL.IS"  = "YazÄ±lÄ±m"
-"VBTYZ.IS"  = "YazÄ±lÄ±m"
-"ONRYT.IS"  = "YazÄ±lÄ±m"
+"ARDYZ.IS"  = "Yazılım"
+"LOGO.IS"   = "Yazılım"
+"OBASE.IS"  = "Yazılım"
+"NETCD.IS"  = "Yazılım"
+"KRONT.IS"  = "Yazılım"
+"LINK.IS"   = "Yazılım"
+"FORTE.IS"  = "Yazılım"
+"ODINE.IS"  = "Yazılım"
+"SMART.IS"  = "Yazılım"
+"MTRKS.IS"  = "Yazılım"
+"MOBTL.IS"  = "Yazılım"
+"PAPIL.IS"  = "Yazılım"
+"VBTYZ.IS"  = "Yazılım"
+"ONRYT.IS"  = "Yazılım"
 
 # -- TelekomÃ¼nikasyon ---------------------------------------------------------
-"TCELL.IS"  = "TelekomÃ¼nikasyon"
-"TTKOM.IS"  = "TelekomÃ¼nikasyon"
-"BIGTK.IS"  = "TelekomÃ¼nikasyon"
-"IHAAS.IS"  = "TelekomÃ¼nikasyon"
-"IHGZT.IS"  = "TelekomÃ¼nikasyon"
+"TCELL.IS"  = "Telekomünikasyon"
+"TTKOM.IS"  = "Telekomünikasyon"
+"BIGTK.IS"  = "Telekomünikasyon"
+"IHAAS.IS"  = "Telekomünikasyon"
+"IHGZT.IS"  = "Telekomünikasyon"
 
 # -- Enerji -------------------------------------------------------------------
 "AKENR.IS"  = "Enerji"
@@ -196,18 +196,18 @@ max_workers = 16
 "KOPOL.IS"  = "Kimya"
 
 # -- GÄ±da --------------------------------------------------------------------
-"ULKER.IS"  = "GÄ±da"
-"CCOLA.IS"  = "GÄ±da"
-"AEFES.IS"  = "GÄ±da"
-"TATGD.IS"  = "GÄ±da"
-"PNSUT.IS"  = "GÄ±da"
-"PETUN.IS"  = "GÄ±da"
-"BANVT.IS"  = "GÄ±da"
-"MERKO.IS"  = "GÄ±da"
-"DARDL.IS"  = "GÄ±da"
-"KRVGD.IS"  = "GÄ±da"
-"KENT.IS"   = "GÄ±da"
-"SELVA.IS"  = "GÄ±da"
+"ULKER.IS"  = "Gıda"
+"CCOLA.IS"  = "Gıda"
+"AEFES.IS"  = "Gıda"
+"TATGD.IS"  = "Gıda"
+"PNSUT.IS"  = "Gıda"
+"PETUN.IS"  = "Gıda"
+"BANVT.IS"  = "Gıda"
+"MERKO.IS"  = "Gıda"
+"DARDL.IS"  = "Gıda"
+"KRVGD.IS"  = "Gıda"
+"KENT.IS"   = "Gıda"
+"SELVA.IS"  = "Gıda"
 
 # -- TÃ¼ketici ElektroniÄŸi / Beyaz EÅŸya ----------------------------------------
 "ARCLK.IS"  = "TuketiciElektronik"
@@ -300,30 +300,30 @@ max_workers = 16
 "AGHOL.IS"  = "Holding"
 "ALTNY.IS"  = "Savunma"
 "ASTOR.IS"  = "Enerji"
-"BALSU.IS"  = "Gida"
+"BALSU.IS"  = "Gıda"
 "BRYAT.IS"  = "Sanayi"
 "CANTE.IS"  = "Enerji"
 "CWENE.IS"  = "Enerji"
 "DAPGM.IS"  = "GYO"
 "DSTKF.IS"  = "Holding"
-"EFOR.IS"   = "Gida"
+"EFOR.IS"   = "Gıda"
 "EUPWR.IS"  = "Enerji"
 "EUREN.IS"  = "Insaat"
 "FENER.IS"  = "Spor"
 "GENIL.IS"  = "Kimya"
-"GRTHO.IS"  = "Gida"
+"GRTHO.IS"  = "Gıda"
 "GSRAY.IS"  = "Spor"
 "IZENR.IS"  = "Enerji"
 "KLRHO.IS"  = "Holding"
 "KTLEV.IS"  = "Holding"
 "KUYAS.IS"  = "GYO"
-"OBAMS.IS"  = "Gida"
+"OBAMS.IS"  = "Gıda"
 "PAHOL.IS"  = "Holding"
 "PATEK.IS"  = "Teknoloji"
 "QUAGR.IS"  = "Insaat"
 "RALYH.IS"  = "Insaat"
 "REEDR.IS"  = "Teknoloji"
-"TUKAS.IS"  = "Gida"
+"TUKAS.IS"  = "Gıda"
 
 [valuation.multiples.Bankacilik]
 pb         = 1.2
@@ -341,7 +341,8 @@ nav_discount_median = 0.40
 holding_discount = 0.30
 
 [valuation.multiples.Teknoloji]
-peg               = 1.5
+# PEG*20 formulu kaldirildi (buyumeyi sabit %20 varsayip fiili F/K 30 uretiyordu)
+fk_medyan          = 10.0
 ev_ebitda_fallback = 12.0
 ev_sales_fallback  = 1.5
 
@@ -393,6 +394,10 @@ ev_ebitda = 7.0
 ps        = 0.8
 
 [valuation.multiples.Turizm]
+# Ciro/aktif devri esigin altindaysa NAV (ozkaynak x (1-iskonto)) kullanilir.
+# GYO medyani %40'a karsi %50: otel gayrimenkulu daha az likit, vergi avantaji yok.
+nav_discount       = 0.5
+nav_route_turnover = 0.20
 ev_ebitda = 8.0
 ps        = 1.0
 
@@ -414,3 +419,16 @@ ev_ebitda = 5.0
 # GiriÅŸim sermayesi: portfÃ¶y NAV iskontosu (%20 - daha likit portfÃ¶y)
 nav_discount = 0.20
 
+
+[valuation.multiples.Savunma]
+# Savunma: EV/EBITDA 8x (siparis birikimi gorunurlugu ile sanayi ustu prim)
+ev_ebitda = 8.0
+
+
+[valuation.multiples.Spor]
+# Spor kulupleri (GSRAY, FENER): kronik zarar / sik negatif ozkaynak
+# nedeniyle BVPS ve F/K guvenilmez degil. Gelir buyuk olcude yayin,
+# sponsorluk ve transfer gelirinden geldigi icin P/S (marka degeri
+# ayarli) kullanilir. ps=1.2: BIST sanayi ortalamasinin (~0.8-1.0x)
+# uzerinde, marka/abone tabani primini yansitir.
+ps = 1.2

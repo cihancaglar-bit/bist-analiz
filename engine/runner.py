@@ -23,6 +23,10 @@ def run_single(ticker: str) -> dict:
     sector = get_sector(ticker)
     analyzer = get_analyzer(sector)
     if analyzer is None:
+        # Sektor atamasi degisip analizor kalmadiysa eski AnalysisResult
+        # ekranda yanlis sektor/deger ile kalmaya devam etmesin (GSRAY/BJKAS
+        # vakasi, 08 Tem 2026).
+        AnalysisRepository.delete(ticker)
         logger.warning(f"[SKIP] {ticker}: '{sector}' için analizör yok.")
         return {"ticker": ticker, "status": "no_analyzer", "sector": sector}
 
@@ -64,7 +68,10 @@ def run_all(
             if progress_callback:
                 progress_callback(r["ticker"], done, total)
 
-    ok  = sum(1 for r in results if r["status"] == "ok")
-    err = sum(1 for r in results if r["status"] == "error")
-    logger.info(f"[ENGINE] Tamamlandı: {ok} analiz edildi, {err} hata.")
+    ok      = sum(1 for r in results if r["status"] == "ok")
+    err     = sum(1 for r in results if r["status"] == "error")
+    no_ana  = sum(1 for r in results if r["status"] == "no_analyzer")
+    no_data = sum(1 for r in results if r["status"] == "no_data")
+    logger.info(f"[ENGINE] Tamamlandı: {ok} analiz edildi, {err} hata, "
+                f"{no_ana} analizörsüz, {no_data} verisiz.")
     return results

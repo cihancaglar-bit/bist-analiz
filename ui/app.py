@@ -21,7 +21,7 @@ SECTOR_LIST = ["Tümü", "Bankacılık", "Sigorta", "GYO", "Holding",
                "Enerji", "Perakende", "Otomotiv", "Sanayi",
                "Kimya", "Gıda", "TuketiciElektronik", "Cimento",
                "Insaat", "Turizm", "Havayolu", "Ulasim",
-               "SaglikEgitim", "Madencilik"]
+               "SaglikEgitim", "Madencilik", "Savunma", "Spor"]
 
 
 # ─── Ana Pencere ──────────────────────────────────────────────────────────────
@@ -70,10 +70,12 @@ class BISTApp(tk.Tk):
 # ─── Screener Sekmesi ─────────────────────────────────────────────────────────
 
 class ScreenerTab(tk.Frame):
-    COLS = ("ticker", "sector", "market_price", "fair_value",
-            "discount_pct", "risk_score", "risk_label", "data_quality")
-    COL_LABELS = ("Ticker", "Sektor", "Piyasa Fiyati", "Adil Fiyat",
-                  "Iskonto %", "Risk Skoru", "Risk", "Veri Kalitesi")
+    COLS = ("ticker", "sector", "market_price", "fair_value", "pe_ratio",
+            "discount_pct", "risk_score", "risk_label", "data_quality",
+            "last_update")
+    COL_LABELS = ("Ticker", "Sektor", "Piyasa Fiyati", "Adil Fiyat", "F/K",
+                  "Iskonto %", "Risk Skoru", "Risk", "Veri Kalitesi",
+                  "Son Guncelleme")
 
     def __init__(self, parent, app: BISTApp):
         super().__init__(parent, bg="#1a1a2e")
@@ -211,8 +213,8 @@ class ScreenerTab(tk.Frame):
                 cell = ws.cell(row=row_i, column=col_i, value=val)
                 cell.alignment = center_aln
                 cell.border    = thin
-                # Iskonto sutununa gore renk (6. kolon = index 5)
-                if col_i == 5 and isinstance(val, str) and "%" in val:
+                # Iskonto sutununa gore renk (F/K eklendi: artik 1-indexli 6. kolon)
+                if col_i == 6 and isinstance(val, str) and "%" in val:
                     try:
                         pct = float(val.replace("%", "").strip())
                         if pct >= 50:
@@ -229,7 +231,7 @@ class ScreenerTab(tk.Frame):
                         pass
 
         # Sutun genislikleri
-        col_widths = [12, 18, 14, 14, 12, 12, 10, 12]
+        col_widths = [12, 18, 14, 14, 10, 12, 12, 10, 12, 17]
         for i, w in enumerate(col_widths, 1):
             ws.column_dimensions[get_column_letter(i)].width = w
 
@@ -246,6 +248,17 @@ class ScreenerTab(tk.Frame):
 
         wb.save(path)
 
+        # Kaydedilen dosyanin klasorune kabuk 'degisti' bildirimi gonder ki
+        # masaustu/Explorer otomatik yenilensin (elle F5 gerekmesin).
+        try:
+            import os as _os, ctypes as _ct
+            _folder = _os.path.dirname(_os.path.abspath(path))
+            # SHCNE_UPDATEDIR = 0x00001000, SHCNF_PATHW = 0x0005
+            _ct.windll.shell32.SHChangeNotify(0x00001000, 0x0005,
+                                              _ct.c_wchar_p(_folder), None)
+        except Exception:
+            pass
+
         import tkinter.messagebox as mb
         mb.showinfo("Tamam", f"{len(rows)} satir aktarildi.\n{path}")
 
@@ -255,19 +268,26 @@ class ScreenerTab(tk.Frame):
         min_disc = self.disc_var.get()
 
         results = AnalysisRepository.get_screener(sector, max_risk, min_disc)
+        # F/K ve son veri tarihi FinancialData tablosunda; ticker -> kayit haritasi (tek sorgu)
+        fd_map = {fd.ticker: fd for fd in FinancialRepository.get_all_latest()}
         self.tree.delete(*self.tree.get_children())
         self._sort_state.clear()
 
         for r in results:
+            fdr = fd_map.get(r.ticker)
+            pe  = fdr.pe_ratio if fdr else None
+            upd = fdr.fetched_at.strftime("%Y-%m-%d %H:%M") if (fdr and fdr.fetched_at) else "-"
             vals = (
                 r.ticker,
                 r.sector or "-",
                 f"{r.market_price:.2f}" if r.market_price else "-",
                 f"{r.fair_value:.2f}"   if r.fair_value   else "-",
+                f"{pe:.2f}"             if pe is not None  else "-",
                 f"{r.discount_pct:.1f}%" if r.discount_pct is not None else "-",
                 f"{r.risk_score:.3f}"   if r.risk_score is not None else "-",
                 r.risk_label or "-",
                 r.data_quality or "-",
+                upd,
             )
             tag = self._get_row_tag(r.risk_label, r.discount_pct)
             self.tree.insert("", "end", values=vals, tags=(tag,))
@@ -580,10 +600,27 @@ class UpdateTab(tk.Frame):
             fetch_all(force=True, progress_callback=self._progress_cb)
             self._log("--- Analiz basladi ---")
             self.status_var.set("Analiz yurutuluyor...")
-            run_all(progress_callback=self._progress_cb)
+            ana_results = run_all(progress_callback=self._progress_cb)
             self.progress_var.set(100)
+            skipped = [r for r in ana_results if r["status"] == "no_analyzer"]
+            no_data = [r for r in ana_results if r["status"] == "no_data"]
+            errs    = [r for r in ana_results if r["status"] == "error"]
+            msg = "Hisseleri guncelleme tamamlandi!"
+            if skipped:
+                secs = {}
+                for r in skipped:
+                    secs[r.get("sector", "?")] = secs.get(r.get("sector", "?"), 0) + 1
+                detay = ", ".join(f"{s} ({n})" for s, n in sorted(secs.items()))
+                self._log(f"[UYARI] {len(skipped)} hisse analiz edilemedi (analizorsuz sektor): {detay}")
+                msg += f"\n\nUYARI: {len(skipped)} hisse analiz edilemedi.\nAnalizoru olmayan sektorler: {detay}"
+            if no_data:
+                self._log(f"[UYARI] {len(no_data)} hisse icin DB'de finansal veri yok.")
+                msg += f"\n{len(no_data)} hisse icin finansal veri yok."
+            if errs:
+                self._log(f"[UYARI] {len(errs)} hissede analiz hatasi.")
+                msg += f"\n{len(errs)} hissede analiz hatasi olustu."
             self.status_var.set("Tamamlandi.")
             self._log("=== Guncelleme tamamlandi ===")
             self.app.screener_frame.refresh()
-            messagebox.showinfo("Bitti", "Hisseleri guncelleme tamamlandi!")
+            messagebox.showinfo("Bitti", msg)
         threading.Thread(target=_run, daemon=True).start()

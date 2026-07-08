@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from typing import Optional
 import json
 
+from sqlalchemy import func, or_
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from data.database import get_session
@@ -80,7 +81,7 @@ class FinancialRepository:
             subq = (
                 s.query(
                     FinancialData.ticker,
-                    FinancialData.fetched_at.label("max_fetched")
+                    func.max(FinancialData.fetched_at).label("max_fetched")
                 )
                 .group_by(FinancialData.ticker)
                 .subquery()
@@ -126,6 +127,15 @@ class AnalysisRepository:
             )
 
     @staticmethod
+    def delete(ticker: str):
+        """Sektor atamasi degisip analizor kalmayan hisselerin eski
+        AnalysisResult kaydini temizler (GSRAY/BJKAS vakasi, 08 Tem 2026:
+        analizorsuz hisseler icin run_single upsert yapmiyordu, eski
+        kayit ekranda yanlis sektor/deger ile kalmaya devam ediyordu)."""
+        with get_session() as s:
+            s.query(AnalysisResult).filter(AnalysisResult.ticker == ticker).delete()
+
+    @staticmethod
     def get_screener(
         sector: str = None,
         max_risk: float = 1.0,
@@ -147,5 +157,8 @@ class AnalysisRepository:
             if sector and sector != "Tümü":
                 q = q.filter(AnalysisResult.sector == sector)
             q = q.filter(AnalysisResult.risk_score <= max_risk)
-            q = q.filter(AnalysisResult.discount_pct >= min_discount)
-            return q.order_by(AnalysisResult.discount_pct.desc()).all()
+            # Adil deger hesaplanamayanlar (NULL) filtreye takilmasin;
+            # listenin sonunda gorunsun.
+            q = q.filter(or_(AnalysisResult.discount_pct >= min_discount,
+                             AnalysisResult.discount_pct.is_(None)))
+            return q.order_by(AnalysisResult.discount_pct.desc().nullslast()).all()

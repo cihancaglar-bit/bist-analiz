@@ -27,10 +27,10 @@ from data.models import FinancialData
 from engine.base import BaseSectorAnalyzer
 from engine.normalization import (
     norm_beta, norm_debt_equity, norm_nav_discount,
-    norm_npl, norm_car, norm_roe_volatility, norm_cash_burn,
+    norm_roe_volatility, norm_cash_burn,
     norm_current_ratio, norm_inventory_turnover, norm_margin_volatility,
     norm_ebitda_growth_vol, norm_commodity_sensitivity, norm_debt_ebitda,
-    clamp
+    clamp, normalize_inverse
 )
 from config.loader import get_multiples
 
@@ -53,7 +53,7 @@ def _calc_net_debt(fd: FinancialData, ebitda: float, cap_x: float = 10.0) -> flo
 
     Öncelik sırası:
     1. total_debt - cash  (finansal borç, en doğru)
-    2. total_liabilities * 0.6 - cash  (tüm pasifin ~%60'ı finansal borç, kaba proxy)
+    2. total_liabilities * 0.40 - cash  (tüm pasifin ~%40'ı finansal borç, kaba proxy)
     3. current_liabilities * 1.5 - cash  (sadece kv varsa, tahmin)
     4. 0  (hiçbir şey yoksa nötr)
 
@@ -132,10 +132,10 @@ def _ev_ebitda_fair(fd: FinancialData, multiple: float, net_debt_cap_x: float = 
     Net borç _calc_net_debt ile hesaplanır (yfinance total_debt kullanılmaz).
 
     EBITDA Sanity Check:
-      EBITDA/Revenue > %60 ise veri kirli kabul edilir (kur farkı, yeniden değerleme,
+      EBITDA/Revenue > %50 ise veri kirli kabul edilir (kur farkı, yeniden değerleme,
       tek seferlik kalemler gelir tablosuna karışmış olabilir).
       Bu durumda EV/EBITDA yerine EV/Revenue (PS bazlı) fallback devreye girer.
-      Eşik %60: normal sektörlerde EBITDA marjı bu seviyeyi geçmez;
+      Eşik %50: normal sektörlerde EBITDA marjı bu seviyeyi geçmez;
       yüksek marjlı yazılım/telekimde bile %50 üstü nadir.
     """
     shares = _get_shares(fd)
@@ -152,8 +152,6 @@ def _ev_ebitda_fair(fd: FinancialData, multiple: float, net_debt_cap_x: float = 
             ps_proxy = multiple * 0.12  # ornek: EV/EBITDA=7x, tipik marj=%12 -> PS~0.84x
             net_cash = -(_calc_net_debt(fd, fd.ebitda, net_debt_cap_x))
             fair = (fd.revenue / shares) * ps_proxy + max(net_cash, 0) / shares
-            if fd.market_price and fd.market_price > 0:
-                fair = clamp(fair, fd.market_price * 0.2, fd.market_price * 6.0)
             return fair
     # --- Normal EV/EBITDA ---
     net_debt = _calc_net_debt(fd, fd.ebitda, net_debt_cap_x)
@@ -163,8 +161,6 @@ def _ev_ebitda_fair(fd: FinancialData, multiple: float, net_debt_cap_x: float = 
         return None
 
     fair = equity_value / shares
-    if fd.market_price and fd.market_price > 0:
-        fair = clamp(fair, fd.market_price * 0.2, fd.market_price * 6.0)
     return fair
 
 
@@ -174,8 +170,6 @@ def _ps_fair(fd: FinancialData, multiple: float, cap_lo=0.2, cap_hi=5.0) -> Opti
     if not (fd.revenue and fd.revenue > 0 and shares):
         return None
     fair = (fd.revenue / shares) * multiple
-    if fd.market_price and fd.market_price > 0:
-        fair = clamp(fair, fd.market_price * cap_lo, fd.market_price * cap_hi)
     return fair
 
 
@@ -202,17 +196,21 @@ class BankaAnaliz(BaseSectorAnalyzer):
         bvps = fd.equity / shares
         roe_factor = clamp(fd.roe / m.get("roe_target", 0.15), 0.7, 1.3) if fd.roe else 1.0
         fair = bvps * m.get("pb", 1.2) * roe_factor
-        if fd.market_price and fd.market_price > 0:
-            fair = clamp(fair, fd.market_price * 0.3, fd.market_price * 4.0)
         return fair
 
     def calculate_risk_score(self, fd: FinancialData) -> tuple[float, dict]:
-        npl = norm_npl(fd.npl_ratio or 0.03)
-        car = norm_car(fd.car or 0.14)
-        roe_vol = norm_roe_volatility(fd.roe or 0.10)
-        score = npl * 0.5 + car * 0.3 + roe_vol * 0.2
-        return clamp(score), {"NPL_norm": round(npl,3), "CAR_norm": round(car,3),
-                               "ROE_vol": round(roe_vol,3), "ROE": round(fd.roe,3) if fd.roe else "N/A"}
+        # NPL/CAR verisi kaynaklardan gelmiyor; sabit varsayilanlarla skor bilgi
+        # tasimiyordu. Eldeki gercek verilerle risk: kaldirac (OzK/Aktif, Basel
+        # kaldirac orani benzeri) + ROE + beta. Not: bankada KV borc/ozkaynak
+        # anlamsizdir (mevduat dogasi geregi kisa vadelidir).
+        lev = (fd.equity / fd.total_assets) if (fd.equity and fd.total_assets and fd.total_assets > 0) else 0.10
+        lev_risk = normalize_inverse(lev, 0.05, 0.15)   # <%5 -> 1 (riskli), >%15 -> 0
+        roe_vol  = norm_roe_volatility(fd.roe or 0.10)
+        beta_n   = norm_beta(fd.beta or 1.0)
+        score = lev_risk * 0.40 + roe_vol * 0.35 + beta_n * 0.25
+        return clamp(score), {"OzK/Aktif": round(lev,4), "Kaldirac_risk": round(lev_risk,3),
+                               "ROE_vol": round(roe_vol,3), "Beta_norm": round(beta_n,3),
+                               "ROE": round(fd.roe,3) if fd.roe else "N/A"}
 
 
 # ─── 2. SİGORTA ───────────────────────────────────────────────────────────────
@@ -230,16 +228,18 @@ class SigortaAnaliz(BaseSectorAnalyzer):
         bvps = fd.equity / shares
         roe_factor = clamp(fd.roe / m.get("roe_target", 0.18), 0.6, 1.5) if fd.roe else 1.0
         fair = bvps * m.get("pb", 1.5) * roe_factor
-        if fd.market_price and fd.market_price > 0:
-            fair = clamp(fair, fd.market_price * 0.3, fd.market_price * 4.0)
         return fair
 
     def calculate_risk_score(self, fd: FinancialData) -> tuple[float, dict]:
-        roe_vol = norm_roe_volatility(fd.roe or 0.12)
-        beta_n  = norm_beta(fd.beta or 0.8)
-        de      = (fd.total_debt / fd.equity) if (fd.total_debt and fd.equity and fd.equity > 0) else 0.5
-        score = norm_debt_equity(de) * 0.3 + roe_vol * 0.4 + beta_n * 0.3
-        return clamp(score), {"D/E": round(de,3), "ROE_vol": round(roe_vol,3), "Beta_norm": round(beta_n,3)}
+        # Sigortacida total_debt buyuk olcude teknik karsiliklardir; D/E
+        # yaniltici. Kaldirac: OzK/Aktif.
+        lev = (fd.equity / fd.total_assets) if (fd.equity and fd.total_assets and fd.total_assets > 0) else 0.20
+        lev_risk = normalize_inverse(lev, 0.10, 0.30)
+        roe_vol  = norm_roe_volatility(fd.roe or 0.12)
+        beta_n   = norm_beta(fd.beta or 0.8)
+        score = lev_risk * 0.35 + roe_vol * 0.35 + beta_n * 0.30
+        return clamp(score), {"OzK/Aktif": round(lev,4), "Kaldirac_risk": round(lev_risk,3),
+                               "ROE_vol": round(roe_vol,3), "Beta_norm": round(beta_n,3)}
 
 
 # ─── 3. GYO ──────────────────────────────────────────────────────────────────
@@ -354,8 +354,6 @@ class HoldingAnaliz(BaseSectorAnalyzer):
         shares = _get_shares(fd)
         if fd.equity and shares:
             fair = (fd.equity / shares) * (1 - disc)
-            if fd.market_price and fd.market_price > 0:
-                fair = clamp(fair, fd.market_price * 0.3, fd.market_price * 3.5)
             return fair
         return None
 
@@ -371,36 +369,32 @@ class HoldingAnaliz(BaseSectorAnalyzer):
 
 class TeknolojiAnaliz(BaseSectorAnalyzer):
     """
-    EPS pozitifse PEG, yoksa EV/EBITDA, yoksa EV/Satis (net nakit varsa).
-    FAVOK negatif + net borcu varsa None.
+    Medyan F/K x normalize EPS.
+    Onceki PEG*20 formulu buyumeyi her sirket icin sabit %20 varsayip
+    fiilen F/K 30 adil carpani uretiyordu; kaldirildi.
+    Fallback: EV/EBITDA; o da yoksa net nakit sartiyla EV/Satis.
     """
     SECTOR_NAME = "Teknoloji"
-    VALUATION_METHOD = "PEG/EPS veya EV/EBITDA"
+    VALUATION_METHOD = "Median FK x EPS / EV-EBITDA"
 
     def calculate_fair_value(self, fd: FinancialData) -> Optional[float]:
         m = get_multiples("Teknoloji")
         shares = _get_shares(fd)
+        fk_med = m.get("fk_medyan", 10.0)
 
-        if fd.net_income and fd.net_income > 0 and shares:
-            eps = fd.net_income / shares
-            if eps > 0:
-                fair = m.get("peg", 1.5) * 20.0 * eps
-                if fd.market_price and fd.market_price > 0:
-                    fair = clamp(fair, fd.market_price * 0.3, fd.market_price * 5.0)
-                return fair
+        # Normalize net kar: ertelenmis vergi + tek seferlik yatirim gelirleri ayiklanir
+        norm_ni = _normalized_net_income(fd)
+        if norm_ni and norm_ni > 0 and shares:
+            fair = fk_med * (norm_ni / shares)
+            return fair
 
         if fd.ebitda and fd.ebitda > 0:
             return _ev_ebitda_fair(fd, m.get("ev_ebitda_fallback", 12.0))
 
-        ebitda_neg = (fd.ebitda is None) or (fd.ebitda <= 0)
-        if ebitda_neg:
-            net_cash = (fd.cash or 0) - (fd.total_debt or 0)
-            if fd.revenue and fd.revenue > 0 and shares and net_cash > 0:
-                fair = (fd.revenue / shares) * m.get("ev_sales_fallback", 1.5) + net_cash / shares
-                if fd.market_price and fd.market_price > 0:
-                    fair = clamp(fair, fd.market_price * 0.2, fd.market_price * 4.0)
-                return fair
-            return None
+        net_cash = (fd.cash or 0) - (fd.total_debt or 0)
+        if fd.revenue and fd.revenue > 0 and shares and net_cash > 0:
+            fair = (fd.revenue / shares) * m.get("ev_sales_fallback", 1.5) + net_cash / shares
+            return fair
         return None
 
     def calculate_risk_score(self, fd: FinancialData) -> tuple[float, dict]:
@@ -437,8 +431,6 @@ class YazilimAnaliz(BaseSectorAnalyzer):
         if norm_ni and norm_ni > 0 and shares:
             eps  = norm_ni / shares
             fair = fk_med * eps
-            if fd.market_price and fd.market_price > 0:
-                fair = clamp(fair, fd.market_price * 0.4, fd.market_price * 4.0)
             return fair
 
         if fd.ebitda and fd.ebitda > 0:
@@ -448,9 +440,7 @@ class YazilimAnaliz(BaseSectorAnalyzer):
         if ebitda_neg:
             net_cash = (fd.cash or 0) - (fd.total_debt or 0)
             if fd.revenue and fd.revenue > 0 and shares and net_cash > 0:
-                fair = (fd.revenue / shares) * m.get("ev_sales_fallback", 3.0)
-                if fd.market_price and fd.market_price > 0:
-                    fair = clamp(fair, fd.market_price * 0.3, fd.market_price * 4.0)
+                fair = (fd.revenue / shares) * m.get("ev_sales_fallback", 3.0) + net_cash / shares
                 return fair
             return None
         return None
@@ -515,13 +505,15 @@ class PerakendeAnaliz(BaseSectorAnalyzer):
         shares = _get_shares(fd)
         if not (fd.revenue and fd.revenue > 0 and shares):
             return None
+        # Zarar eden sirkette marj tabani (0.3) zarari kara cevirip yaniltici
+        # 'ucuz' sinyali uretir (TKNSA vakasi) -> adil deger hesaplanmaz.
+        if fd.net_income is not None and fd.net_income < 0:
+            return None
         margin_factor = 1.0
         if fd.net_income is not None and fd.revenue > 0:
             t = m.get("margin_target", 0.05)
             margin_factor = clamp((fd.net_income / fd.revenue) / t if t > 0 else 1.0, 0.3, 2.0)
         fair = (fd.revenue / shares) * m.get("ps", 0.4) * margin_factor
-        if fd.market_price and fd.market_price > 0:
-            fair = clamp(fair, fd.market_price * 0.2, fd.market_price * 4.0)
         return fair
 
     def calculate_risk_score(self, fd: FinancialData) -> tuple[float, dict]:
@@ -546,8 +538,6 @@ class OtomotivAnaliz(BaseSectorAnalyzer):
         candidates = [v for v in [ev_fv, ps_fv] if v is not None]
         if candidates:
             fair = sum(candidates) / len(candidates)
-            if fd.market_price and fd.market_price > 0:
-                fair = clamp(fair, fd.market_price * 0.2, fd.market_price * 5.0)
             return fair
         return None
 
@@ -560,23 +550,13 @@ class OtomotivAnaliz(BaseSectorAnalyzer):
 
 class SanayiAnaliz(BaseSectorAnalyzer):
     SECTOR_NAME = "Sanayi"
-    VALUATION_METHOD = "EV/EBITDA & DCF"
+    VALUATION_METHOD = "EV/EBITDA"
 
     def calculate_fair_value(self, fd: FinancialData) -> Optional[float]:
-        shares = _get_shares(fd)
-        if not shares:
-            return None
-        ev_fv = _ev_ebitda_fair(fd, get_multiples("Sanayi").get("ev_ebitda", 5.0))
-        dcf_fv = None
-        if fd.free_cashflow and fd.free_cashflow > 0:
-            dcf_fv = (fd.free_cashflow / (0.15 - 0.08)) / shares
-        candidates = [v for v in [ev_fv, dcf_fv] if v is not None]
-        if candidates:
-            fair = sum(candidates) / len(candidates)
-            if fd.market_price and fd.market_price > 0:
-                fair = clamp(fair, fd.market_price * 0.2, fd.market_price * 5.0)
-            return fair
-        return None
+        # DCF bacagi kaldirildi: tek yillik FCF cok gurultulu ve sabit
+        # r=%15/g=%8 (TL bazinda gercekci degil) FCF x 14.3 carpaniyla
+        # adil degeri sisiriyordu.
+        return _ev_ebitda_fair(fd, get_multiples("Sanayi").get("ev_ebitda", 5.0))
 
     def calculate_risk_score(self, fd: FinancialData) -> tuple[float, dict]:
         score, bd = _std_risk(fd, 0.5, 0.3, 0.2)
@@ -675,8 +655,6 @@ class InsaatAnaliz(BaseSectorAnalyzer):
         candidates = [v for v in [ev_fv, ps_fv] if v is not None]
         if candidates:
             fair = sum(candidates) / len(candidates)
-            if fd.market_price and fd.market_price > 0:
-                fair = clamp(fair, fd.market_price * 0.2, fd.market_price * 5.0)
             return fair
         return None
 
@@ -691,12 +669,33 @@ class InsaatAnaliz(BaseSectorAnalyzer):
 # ─── 17. TURİZM ──────────────────────────────────────────────────────────────
 
 class TurizmAnaliz(BaseSectorAnalyzer):
-    """Turizm/Otel: EV/EBITDA. Mevsimsel, doluluk oranı proxy olarak EBITDA marjı."""
+    """Turizm/Otel: isletmeci oteller EV/EBITDA; degeri gayrimenkulunde olan
+    varlik agirlikli oteller NAV (GYO benzeri, ozkaynak uzerinden) ile degerlenir.
+    Ayrim kosulu: ciro/aktif devir hizi. BIST turizm kalibrasyonu: isletmeciler
+    > 0.5, varlik agirlikli oteller < 0.07 devirde kumeleniyor; esik 0.20.
+    """
     SECTOR_NAME = "Turizm"
-    VALUATION_METHOD = "EV/EBITDA"
+    VALUATION_METHOD = "EV/EBITDA veya NAV (varlik agirlikli)"
 
     def calculate_fair_value(self, fd: FinancialData) -> Optional[float]:
         m = get_multiples("Turizm")
+        shares = _get_shares(fd)
+
+        # Varlik devri: dusukse deger operasyonda degil gayrimenkuldedir
+        turnover = (fd.revenue / fd.total_assets) if (
+            fd.revenue and fd.total_assets and fd.total_assets > 0) else None
+
+        nav_fair = None
+        if fd.equity and fd.equity > 0 and shares:
+            nav_fair = (fd.equity / shares) * (1 - m.get("nav_discount", 0.5))
+
+        route_nav = nav_fair is not None and (
+            (turnover is not None and turnover < m.get("nav_route_turnover", 0.20))
+            or turnover is None  # ciro verisi yoksa ozkaynak bazli degerle
+        )
+        if route_nav:
+            return nav_fair
+
         fv = _ev_ebitda_fair(fd, m.get("ev_ebitda", 8.0))
         if fv:
             return fv
@@ -747,6 +746,11 @@ class UlasimAnaliz(BaseSectorAnalyzer):
 
     def calculate_fair_value(self, fd: FinancialData) -> Optional[float]:
         m = get_multiples("Ulasim")
+        # Zarar eden sirkette EV/EBITDA yanıltıcı "ucuz" sinyali üretebilir
+        # (Perakende'deki TKNSA vakasindaki mantik, HOROZ incelemesi
+        # 08 Tem 2026) -> adil deger hesaplanmaz.
+        if fd.net_income is not None and fd.net_income < 0:
+            return None
         fv = _ev_ebitda_fair(fd, m.get("ev_ebitda", 7.0))
         if fv:
             return fv
@@ -795,6 +799,22 @@ class MadencilikAnaliz(BaseSectorAnalyzer):
 
 
 
+# --- SAVUNMA -----------------------------------------------------------------
+
+class SavunmaAnaliz(BaseSectorAnalyzer):
+    """Savunma sanayi: EV/EBITDA. Siparis birikimi gorunurlugu nedeniyle
+    sanayi carpaninin ustunde prim (varsayilan 8x, toml'dan ayarlanabilir)."""
+    SECTOR_NAME = "Savunma"
+    VALUATION_METHOD = "EV/EBITDA (Savunma)"
+
+    def calculate_fair_value(self, fd: FinancialData) -> Optional[float]:
+        return _ev_ebitda_fair(fd, get_multiples("Savunma").get("ev_ebitda", 8.0))
+
+    def calculate_risk_score(self, fd: FinancialData) -> tuple[float, dict]:
+        score, bd = _std_risk(fd, 0.4, 0.4, 0.2)
+        return score, bd
+
+
 # -- 22. GİRİŞİM SERMAYESİ ────────────────────────────────────────────────────
 
 class GirisimAnaliz(BaseSectorAnalyzer):
@@ -820,9 +840,6 @@ class GirisimAnaliz(BaseSectorAnalyzer):
         if fd.equity and shares:
             bvps = fd.equity / shares
             fair = bvps * (1 - disc)
-            if fd.market_price and fd.market_price > 0:
-                # GSYO'lar çok geniş bandda fiyatlanabilir
-                fair = clamp(fair, fd.market_price * 0.2, fd.market_price * 4.0)
             return fair
         return None
 
@@ -842,6 +859,50 @@ class GirisimAnaliz(BaseSectorAnalyzer):
             "Agirliklar": "Beta*0.4 + D/A*0.3 + EqRatio*0.3",
             "Not": "GSYO: portfoy NAV iskontosu (%20)"
         }
+
+# ─── 23. SPOR ─────────────────────────────────────────────────────────────────
+
+class SporAnaliz(BaseSectorAnalyzer):
+    """
+    Spor kulupleri (GSRAY, FENER vb.): kronik zarar ve sik negatif ozkaynak
+    nedeniyle BVPS/F-K guvenilmez -> kullanilmaz. Gelir buyuk olcude yayin,
+    sponsorluk ve transfer gelirinden geldigi icin P/S (marka degeri ayarli)
+    kullanilir. Net kar volatilitesi yuksek oldugundan (transfer donemi
+    etkisi) risk tarafinda D/E yerine Borc/Gelir ve cari oran agirlikli.
+    08 Tem 2026: Spor grubu olusturuldu, GSRAY ve FENER buraya tasindi
+    (onceden analizor yoktu, settings.toml'da sektor atamasi zaten mevcuttu).
+    """
+    SECTOR_NAME = "Spor"
+    VALUATION_METHOD = "P/S (Marka Degeri Ayarli)"
+
+    def calculate_fair_value(self, fd: FinancialData) -> Optional[float]:
+        m = get_multiples("Spor")
+        shares = _get_shares(fd)
+        if not (fd.revenue and fd.revenue > 0 and shares):
+            return None
+        ps = m.get("ps", 1.2)
+        # Karlilik ayari: agir/surekli zarar marka degerini de asindirir,
+        # ama transfer donemi kaynakli tek seferlik zarar cezalandirilmaz.
+        # marj -0.30 (agir zarar) -> 0.6x | 0.0 (basabas) -> 1.0x | +0.10 -> 1.2x
+        marj_factor = 1.0
+        if fd.net_income is not None and fd.revenue > 0:
+            marj = fd.net_income / fd.revenue
+            marj_factor = clamp(1.0 + marj * 2.0, 0.6, 1.3)
+        return (fd.revenue / shares) * ps * marj_factor
+
+    def calculate_risk_score(self, fd: FinancialData) -> tuple[float, dict]:
+        # Ozkaynak sik negatif/guvenilmez -> kaldirac D/E yerine Borc/Gelir.
+        dr = (fd.total_debt / fd.revenue) if (fd.total_debt and fd.revenue and fd.revenue > 0) else 1.0
+        dr_norm = clamp(dr / 1.5)
+        cr = (fd.current_assets / fd.current_liabilities) if (
+            fd.current_assets and fd.current_liabilities and fd.current_liabilities > 0) else 1.0
+        cr_norm = norm_current_ratio(cr)
+        marj = (fd.net_income / fd.revenue) if (fd.net_income and fd.revenue and fd.revenue > 0) else -0.15
+        marj_norm = clamp(1.0 - (marj + 0.15) / 0.30)
+        score = dr_norm * 0.4 + cr_norm * 0.3 + marj_norm * 0.3
+        return clamp(score), {"Borc/Gelir": round(dr, 3), "Cari_oran": round(cr, 3),
+                               "Net_marj": round(marj, 3)}
+
 
 # ─── Factory ──────────────────────────────────────────────────────────────────
 
@@ -866,7 +927,9 @@ SECTOR_ANALYZERS = {
     "Havayolu":           HavayoluAnaliz(),
     "Ulasim":             UlasimAnaliz(),
     "SaglikEgitim":       SaglikEgitimAnaliz(),
+    "Spor":               SporAnaliz(),
     "Madencilik":         MadencilikAnaliz(),
+    "Savunma":            SavunmaAnaliz(),
     "GirIsim":            GirisimAnaliz(),
 }
 

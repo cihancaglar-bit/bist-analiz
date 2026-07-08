@@ -60,6 +60,29 @@ def _get_row(df, *keys) -> Optional[float]:
     return None
 
 
+def _sum_ascii_rows(df, *subs) -> Optional[float]:
+    """
+    ASCII-safe substring esleme, TUM eslesen satirlarin toplami.
+    XI_29 formatinda 'Finansal Borclar' hem KV hem UV yukumluluk
+    bolumunde ayni etiketle tekrar eder (duplicate index) -> loc()
+    Series dondurup float() patlar. Pozisyonel iterasyonla topla.
+    """
+    if df is None or df.empty:
+        return None
+    col = df.columns[0]
+    total = None
+    for i, idx in enumerate(df.index):
+        low = idx.encode("ascii", "ignore").lower()
+        if any(sub.encode("ascii", "ignore").lower() in low for sub in subs):
+            try:
+                v = float(df.iloc[i][col])
+            except Exception:
+                continue
+            if v == v:  # NaN degil
+                total = (total or 0) + v
+    return total
+
+
 def _find_row(df, *substrings, skip_zero: bool = True) -> Optional[float]:
     """
     ASCII-safe substring eslesme (UFRS icin).
@@ -149,9 +172,17 @@ def _extract_industrial(bs, inc, cf, fi) -> dict:
     invested_capital = (equity + (total_liab or 0)) if equity else None
     roic = (op_income / invested_capital) if (op_income and invested_capital and invested_capital > 0) else None
 
+    # total_debt = total_liab kullanmak yanlis: ticari borc, karsiliklar,
+    # ertelenmis gelir gibi faizsiz kalemleri de "borc" sayip D/E ve D/A
+    # risk metriklerini sistematik olarak sisiriyordu (AGHOL vakasi, 08 Tem
+    # 2026 incelemesi). Gercek finansal borc = "Finansal Borclar" satiri
+    # (KV + UV toplami). Bulunamazsa total_liab'a geri don (NaN toleransi).
+    fin_debt = _sum_ascii_rows(bs, "finansal bor")
+    total_debt = fin_debt if fin_debt is not None else total_liab
+
     return dict(
         total_assets=total_assets, total_liabilities=total_liab, equity=equity,
-        total_debt=total_liab, cash=cash, current_assets=None, current_liabilities=kv,
+        total_debt=total_debt, cash=cash, current_assets=None, current_liabilities=kv,
         inventory=None, investment_property=inv_property, revenue=revenue, gross_profit=gross_profit,
         operating_income=op_income, net_income=net_income, ebitda=ebitda,
         operating_cashflow=op_cf, capex=capex, free_cashflow=free_cf,
